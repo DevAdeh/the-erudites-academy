@@ -259,6 +259,7 @@ a { color: var(--blue); }
 .subject-phy { background: #e8f1ff; color: var(--blue); }
 .subject-chm { background: #eafaf1; color: #1c7c4a; }
 .subject-bio { background: #fff4e5; color: var(--amber); }
+.subject-mth { background: #f3e8ff; color: #7c3aed; }
 
 .stats-grid {
   display: grid;
@@ -515,4 +516,3 @@ a { color: var(--blue); }
 .subject-option.locked { opacity: 0.75; cursor: not-allowed; }
 
 .muted { color: var(--muted); font-size: 0.9rem; }
-.subject-mth { background: #f3e8ff; color: #7c3aed; }

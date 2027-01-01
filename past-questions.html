@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#0b2b52">
+  <title>Past Questions | The Erudites Academy</title>
+  <meta name="description" content="UTME past questions — subscription access.">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="Past Questions | The Erudites Academy">
+  <meta property="og:description" content="UTME past questions — subscription access.">
+  <meta property="og:image" content="https://the-erudites-academy.vercel.app/og-image.png">
+  <link rel="icon" href="/favicon.ico" sizes="any">
+  <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png">
+  <link rel="icon" type="image/png" sizes="16x16" href="/favicon-16x16.png">
+  <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png">
+  <link rel="stylesheet" href="style.css">
+  <script type="module" src="auth-check.js"></script>
+</head>
+<body>
+<div class="site-top">
+  <header class="site-header">
+    <a class="brand" href="index.html">
+      <img src="logo.png" alt="The Erudites Academy logo">
+      <span>The Erudites Academy</span>
+    </a>
+    <button id="logoutBtn" class="btn btn-ghost">Log out</button>
+  </header>
+  <nav class="site-nav" aria-label="Main">
+    <a href="index.html">Home</a>
+    <a href="dashboard.html">Dashboard</a>
+    <a href="subjects.html">Subjects</a>
+    <a href="mocks.html">Mock Exams</a>
+    <a href="past-questions.html" aria-current="page">Past Questions</a>
+    <a href="tutorials.html">Tutorials</a>
+  </nav>
+</div>
+
+<main class="container">
+  <h1>UTME Past Questions</h1>
+  <p class="lead">Access to our curated UTME past questions is available with a subscription.</p>
+
+  <div id="statusBox" class="panel">
+    <p class="muted">Checking your subscription...</p>
+  </div>
+
+  <div id="lockedBox" class="panel" hidden>
+    <h3>🔒 Subscription required</h3>
+    <p>Past questions access is currently locked for your account.</p>
+    <p>To activate, contact the founder:</p>
+    <p><strong>Ezekiel Adedolapo Adesina</strong> — <a href="tel:+2348145687850">+234 814 568 7850</a></p>
+    <p><strong>Registration:</strong> <a href="tel:+2347050770757">+234 705 077 0757</a></p>
+    <p><strong>Telegram:</strong> <a href="https://t.me/theeruditeacademy" target="_blank" rel="noopener">t.me/theeruditeacademy</a></p>
+  </div>
+
+  <div id="unlockedBox" class="panel" hidden>
+    <h3>✅ Access active</h3>
+    <p>Your subscription is active. Past questions will appear here soon.</p>
+  </div>
+</main>
+
+<footer class="site-footer">
+  <p>Coded by <a href="https://github.com/DevAdeh" target="_blank" rel="noopener">DevAdeh</a></p>
+  <p>The Erudites Academy</p>
+</footer>
+
+<script src="app.js"></script>
+<script type="module">
+  import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm';
+  const supabase = createClient(
+    'https://snkewbxzbnbnwxhjmdeo.supabase.co',
+    'sb_publishable_WKiGTPpviBouO3K6C70uVQ_hMjg2v9z'
+  );
+
+  const { data: { user } } = await supabase.auth.getUser();
+  if (!user) window.location.replace('login.html');
+
+  const { data: sub } = await supabase
+    .from('subscriptions')
+    .select('*')
+    .eq('user_id', user.id)
+    .single();
+
+  const statusBox = document.getElementById('statusBox');
+  const lockedBox = document.getElementById('lockedBox');
+  const unlockedBox = document.getElementById('unlockedBox');
+
+  statusBox.hidden = true;
+
+  if (sub && sub.status === 'active') {
+    unlockedBox.hidden = false;
+  } else {
+    lockedBox.hidden = false;
+  }
+</script>
+</body>
+</html>

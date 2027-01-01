@@ -1,4 +1,4 @@
-const CACHE = "erudites-v2";
+const CACHE = "erudites-v3";
 const ASSETS = [
   "index.html",
   "login.html",

@@ -1,0 +1,135 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#0b2b52">
+  <title>Admin | The Erudites Academy</title>
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="Admin | The Erudites Academy">
+  <meta property="og:description" content="Admin panel for The Erudites Academy.">
+  <meta property="og:image" content="https://the-erudites-academy.vercel.app/og-image.png">
+  <link rel="icon" href="/favicon.ico" sizes="any">
+  <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png">
+  <link rel="icon" type="image/png" sizes="16x16" href="/favicon-16x16.png">
+  <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png">
+  <link rel="stylesheet" href="style.css">
+  <script type="module" src="auth-check.js"></script>
+</head>
+<body>
+<div class="site-top">
+  <header class="site-header">
+    <a class="brand" href="index.html">
+      <img src="logo.png" alt="The Erudites Academy logo">
+      <span>The Erudites Academy · Admin</span>
+    </a>
+    <button id="logoutBtn" class="btn btn-ghost">Log out</button>
+  </header>
+  <nav class="site-nav" aria-label="Main">
+    <a href="index.html">Home</a>
+    <a href="admin.html" aria-current="page">Admin</a>
+  </nav>
+</div>
+
+<main class="container">
+  <h1>Admin Panel</h1>
+  <p id="adminStatus" class="muted"></p>
+
+  <section class="section" id="adminPanel" hidden>
+    <h2>Create mock exam</h2>
+    <div class="panel">
+      <form id="mockForm">
+        <input id="mockTitle" placeholder="Mock title" required style="width:100%;padding:10px;margin-bottom:8px;border-radius:8px;border:1px solid var(--line);">
+        <input id="mockDuration" type="number" placeholder="Duration (minutes)" value="30" required style="width:100%;padding:10px;margin-bottom:8px;border-radius:8px;border:1px solid var(--line);">
+        <input id="mockTotal" type="number" placeholder="Total questions" value="20" required style="width:100%;padding:10px;margin-bottom:8px;border-radius:8px;border:1px solid var(--line);">
+        <select id="mockStatus" style="width:100%;padding:10px;margin-bottom:8px;border-radius:8px;border:1px solid var(--line);">
+          <option value="draft">Draft</option>
+          <option value="published">Published</option>
+          <option value="closed">Closed</option>
+        </select>
+        <button class="btn" type="submit">Create mock</button>
+      </form>
+    </div>
+
+    <h2>Existing mocks</h2>
+    <div id="mockAdminList"></div>
+  </section>
+</main>
+
+<footer class="site-footer">
+  <p>Coded by <a href="https://github.com/DevAdeh" target="_blank" rel="noopener">DevAdeh</a></p>
+  <p>The Erudites Academy</p>
+</footer>
+
+<script src="app.js"></script>
+<script type="module">
+  import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm';
+  const supabase = createClient(
+    'https://snkewbxzbnbnwxhjmdeo.supabase.co',
+    'sb_publishable_WKiGTPpviBouO3K6C70uVQ_hMjg2v9z'
+  );
+
+  const { data: { user } } = await supabase.auth.getUser();
+  if (!user) window.location.replace('login.html');
+
+  const { data: profile } = await supabase
+    .from('profiles')
+    .select('role')
+    .eq('id', user.id)
+    .single();
+
+  const status = document.getElementById('adminStatus');
+  const panel = document.getElementById('adminPanel');
+
+  if (!profile || profile.role !== 'admin') {
+    status.textContent = 'You do not have admin access. Only the founder can view this page.';
+    throw new Error('Not admin');
+  }
+
+  status.textContent = 'Logged in as admin: ' + user.email;
+  panel.hidden = false;
+
+  async function loadMocks() {
+    const { data } = await supabase.from('mocks').select('*').order('created_at', { ascending: false });
+    const list = document.getElementById('mockAdminList');
+    list.innerHTML = '';
+    (data || []).forEach(m => {
+      const row = document.createElement('div');
+      row.className = 'panel';
+      row.innerHTML = `
+        <strong>${m.title}</strong>
+        <p class="muted">${m.total_questions} questions · ${m.duration_minutes} mins · ${m.status}</p>
+      `;
+      const del = document.createElement('button');
+      del.className = 'btn btn-ghost';
+      del.textContent = 'Delete';
+      del.onclick = async () => {
+        if (!confirm('Delete this mock?')) return;
+        await supabase.from('mocks').delete().eq('id', m.id);
+        loadMocks();
+      };
+      row.append(del);
+      list.append(row);
+    });
+  }
+
+  document.getElementById('mockForm').onsubmit = async (e) => {
+    e.preventDefault();
+    const { error } = await supabase.from('mocks').insert({
+      title: document.getElementById('mockTitle').value.trim(),
+      duration_minutes: Number(document.getElementById('mockDuration').value),
+      total_questions: Number(document.getElementById('mockTotal').value),
+      status: document.getElementById('mockStatus').value
+    });
+    if (error) {
+      status.textContent = 'Error: ' + error.message;
+      return;
+    }
+    document.getElementById('mockForm').reset();
+    loadMocks();
+  };
+
+  loadMocks();
+</script>
+</body>
+</html>

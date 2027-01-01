@@ -1,0 +1,112 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#0b2b52">
+  <title>Login | The Erudites Academy</title>
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="Login | The Erudites Academy">
+  <meta property="og:description" content="Log in or create your Erudites Academy account.">
+  <meta property="og:image" content="https://the-erudites-academy.vercel.app/og-image.png">
+  <link rel="icon" href="logo.png">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div class="site-top">
+  <header class="site-header">
+    <a class="brand" href="index.html">
+      <img src="logo.png" alt="The Erudites Academy logo">
+      <span>The Erudites Academy</span>
+    </a>
+  </header>
+</div>
+
+<div class="auth-wrap">
+  <div class="auth-card">
+    <h2>Log in</h2>
+    <p class="muted">Welcome back.</p>
+    <form id="loginForm">
+      <input type="email" id="loginEmail" placeholder="Your email" required>
+      <input type="password" id="loginPassword" placeholder="Password" required>
+      <button class="btn" type="submit">Log in</button>
+    </form>
+    <p id="loginStatus" class="auth-status"></p>
+  </div>
+
+  <div class="auth-card">
+    <h2>Create account</h2>
+    <form id="signupForm">
+      <input type="text" id="signupName" placeholder="Full name" required>
+      <input type="email" id="signupEmail" placeholder="Your email" required>
+      <input type="password" id="signupPassword" placeholder="Password (min 6 characters)" minlength="6" required>
+      <button class="btn btn-gold" type="submit">Sign up</button>
+    </form>
+    <p id="signupStatus" class="auth-status"></p>
+  </div>
+</div>
+
+<script src="app.js"></script>
+<script type="module">
+  import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm';
+  const supabase = createClient(
+    'https://snkewbxzbnbnwxhjmdeo.supabase.co',
+    'sb_publishable_WKiGTPpviBouO3K6C70uVQ_hMjg2v9z'
+  );
+
+  const { data: { session } } = await supabase.auth.getSession();
+  if (session) window.location.replace('dashboard.html');
+
+  document.getElementById('loginForm').onsubmit = async (e) => {
+    e.preventDefault();
+    const status = document.getElementById('loginStatus');
+    status.textContent = 'Logging in...';
+    status.className = 'auth-status';
+    const { error } = await supabase.auth.signInWithPassword({
+      email: document.getElementById('loginEmail').value.trim(),
+      password: document.getElementById('loginPassword').value
+    });
+    if (error) {
+      status.className = 'auth-status error';
+      status.textContent = 'Login failed: ' + error.message;
+    } else {
+      window.location.replace('dashboard.html');
+    }
+  };
+
+  document.getElementById('signupForm').onsubmit = async (e) => {
+    e.preventDefault();
+    const status = document.getElementById('signupStatus');
+    status.textContent = 'Creating account...';
+    status.className = 'auth-status';
+    const name = document.getElementById('signupName').value.trim();
+    const email = document.getElementById('signupEmail').value.trim();
+    const password = document.getElementById('signupPassword').value;
+
+    const { data, error } = await supabase.auth.signUp({
+      email, password,
+      options: { data: { full_name: name } }
+    });
+
+    if (error) {
+      status.className = 'auth-status error';
+      status.textContent = 'Sign up failed: ' + error.message;
+      return;
+    }
+
+    if (data.user) {
+      await supabase.from('profiles').insert({
+        id: data.user.id,
+        email,
+        full_name: name,
+        role: 'student'
+      });
+    }
+
+    status.className = 'auth-status ok';
+    status.textContent = 'Account created! You can log in above.';
+    document.getElementById('signupForm').reset();
+  };
+</script>
+</body>
+</html>

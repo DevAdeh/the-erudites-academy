@@ -35,24 +35,67 @@
   <h1>Admin Panel</h1>
   <p id="adminStatus" class="muted"></p>
 
-  <section class="section" id="adminPanel" hidden>
-    <h2>Create mock exam</h2>
-    <div class="panel">
-      <form id="mockForm">
-        <input id="mockTitle" placeholder="Mock title" required style="width:100%;padding:10px;margin-bottom:8px;border-radius:8px;border:1px solid var(--line);">
-        <input id="mockDuration" type="number" placeholder="Duration (minutes)" value="30" required style="width:100%;padding:10px;margin-bottom:8px;border-radius:8px;border:1px solid var(--line);">
-        <input id="mockTotal" type="number" placeholder="Total questions" value="20" required style="width:100%;padding:10px;margin-bottom:8px;border-radius:8px;border:1px solid var(--line);">
-        <select id="mockStatus" style="width:100%;padding:10px;margin-bottom:8px;border-radius:8px;border:1px solid var(--line);">
-          <option value="draft">Draft</option>
-          <option value="published">Published</option>
-          <option value="closed">Closed</option>
-        </select>
-        <button class="btn" type="submit">Create mock</button>
-      </form>
+  <section id="adminPanel" hidden>
+    <div class="section">
+      <h2>Question banks</h2>
+      <div class="panel">
+        <form id="bankForm">
+          <input id="bankName" placeholder="Bank name" required style="width:100%;padding:10px;margin-bottom:8px;border-radius:8px;border:1px solid var(--line);">
+          <select id="bankSubject" required style="width:100%;padding:10px;margin-bottom:8px;border-radius:8px;border:1px solid var(--line);"></select>
+          <input id="bankDesc" placeholder="Description (optional)" style="width:100%;padding:10px;margin-bottom:8px;border-radius:8px;border:1px solid var(--line);">
+          <button class="btn" type="submit">Create bank</button>
+        </form>
+        <div id="bankList" style="margin-top:14px;"></div>
+      </div>
     </div>
 
-    <h2>Existing mocks</h2>
-    <div id="mockAdminList"></div>
+    <div class="section">
+      <h2>Add question</h2>
+      <div class="panel">
+        <form id="questionForm">
+          <select id="qBank" required style="width:100%;padding:10px;margin-bottom:8px;border-radius:8px;border:1px solid var(--line);"></select>
+          <textarea id="qText" placeholder="Question" required rows="3" style="width:100%;padding:10px;margin-bottom:8px;border-radius:8px;border:1px solid var(--line);"></textarea>
+          <input id="qOptA" placeholder="Option A" required style="width:100%;padding:10px;margin-bottom:6px;border-radius:8px;border:1px solid var(--line);">
+          <input id="qOptB" placeholder="Option B" required style="width:100%;padding:10px;margin-bottom:6px;border-radius:8px;border:1px solid var(--line);">
+          <input id="qOptC" placeholder="Option C" required style="width:100%;padding:10px;margin-bottom:6px;border-radius:8px;border:1px solid var(--line);">
+          <input id="qOptD" placeholder="Option D" required style="width:100%;padding:10px;margin-bottom:8px;border-radius:8px;border:1px solid var(--line);">
+          <select id="qAnswer" required style="width:100%;padding:10px;margin-bottom:8px;border-radius:8px;border:1px solid var(--line);">
+            <option value="0">Correct: A</option>
+            <option value="1">Correct: B</option>
+            <option value="2">Correct: C</option>
+            <option value="3">Correct: D</option>
+          </select>
+          <input id="qExplanation" placeholder="Explanation (optional)" style="width:100%;padding:10px;margin-bottom:8px;border-radius:8px;border:1px solid var(--line);">
+          <button class="btn" type="submit">Add question</button>
+        </form>
+        <p id="qStatus" class="auth-status"></p>
+      </div>
+    </div>
+
+    <div class="section">
+      <h2>Mock exams</h2>
+      <div class="panel">
+        <form id="mockForm">
+          <input id="mockTitle" placeholder="Mock title" required style="width:100%;padding:10px;margin-bottom:8px;border-radius:8px;border:1px solid var(--line);">
+          <input id="mockDuration" type="number" placeholder="Duration (minutes)" value="30" required style="width:100%;padding:10px;margin-bottom:8px;border-radius:8px;border:1px solid var(--line);">
+          <input id="mockTotal" type="number" placeholder="Total questions" value="20" required style="width:100%;padding:10px;margin-bottom:8px;border-radius:8px;border:1px solid var(--line);">
+          <select id="mockStatus" style="width:100%;padding:10px;margin-bottom:8px;border-radius:8px;border:1px solid var(--line);">
+            <option value="draft">Draft</option>
+            <option value="published">Published</option>
+            <option value="closed">Closed</option>
+          </select>
+          <button class="btn" type="submit">Create mock</button>
+        </form>
+        <div id="mockAdminList" style="margin-top:14px;"></div>
+      </div>
+    </div>
+
+    <div class="section">
+      <h2>Subscriptions</h2>
+      <div class="panel">
+        <div id="subList"></div>
+      </div>
+    </div>
   </section>
 </main>
 
@@ -89,6 +132,80 @@
   status.textContent = 'Logged in as admin: ' + user.email;
   panel.hidden = false;
 
+  // Load subjects into selects
+  const { data: subjects } = await supabase.from('subjects').select('*');
+  const bankSubject = document.getElementById('bankSubject');
+  (subjects || []).forEach(s => {
+    const opt = document.createElement('option');
+    opt.value = s.id;
+    opt.textContent = s.name;
+    bankSubject.append(opt);
+  });
+
+  async function loadBanks() {
+    const { data: banks } = await supabase.from('question_banks').select('*').order('created_at', { ascending: false });
+    const bankList = document.getElementById('bankList');
+    const qBank = document.getElementById('qBank');
+    bankList.innerHTML = '';
+    qBank.innerHTML = '';
+    (banks || []).forEach(b => {
+      const row = document.createElement('div');
+      row.className = 'panel';
+      row.innerHTML = `<strong>${b.name}</strong><p class="muted">${b.description || ''}</p>`;
+      const del = document.createElement('button');
+      del.className = 'btn btn-ghost';
+      del.textContent = 'Delete';
+      del.onclick = async () => {
+        if (!confirm('Delete this bank and its questions?')) return;
+        await supabase.from('question_banks').delete().eq('id', b.id);
+        loadBanks();
+      };
+      row.append(del);
+      bankList.append(row);
+
+      const opt = document.createElement('option');
+      opt.value = b.id;
+      opt.textContent = b.name;
+      qBank.append(opt);
+    });
+  }
+
+  document.getElementById('bankForm').onsubmit = async (e) => {
+    e.preventDefault();
+    const { error } = await supabase.from('question_banks').insert({
+      name: document.getElementById('bankName').value.trim(),
+      subject_id: document.getElementById('bankSubject').value,
+      description: document.getElementById('bankDesc').value.trim()
+    });
+    if (error) { status.textContent = 'Error: ' + error.message; return; }
+    document.getElementById('bankForm').reset();
+    loadBanks();
+  };
+
+  document.getElementById('questionForm').onsubmit = async (e) => {
+    e.preventDefault();
+    const qStatus = document.getElementById('qStatus');
+    qStatus.textContent = 'Saving...';
+    qStatus.className = 'auth-status';
+    const options = [
+      document.getElementById('qOptA').value.trim(),
+      document.getElementById('qOptB').value.trim(),
+      document.getElementById('qOptC').value.trim(),
+      document.getElementById('qOptD').value.trim()
+    ];
+    const { error } = await supabase.from('questions').insert({
+      bank_id: document.getElementById('qBank').value,
+      question: document.getElementById('qText').value.trim(),
+      options,
+      answer: Number(document.getElementById('qAnswer').value),
+      explanation: document.getElementById('qExplanation').value.trim()
+    });
+    if (error) { qStatus.className = 'auth-status error'; qStatus.textContent = 'Error: ' + error.message; return; }
+    qStatus.className = 'auth-status ok';
+    qStatus.textContent = '✅ Question added';
+    document.getElementById('questionForm').reset();
+  };
+
   async function loadMocks() {
     const { data } = await supabase.from('mocks').select('*').order('created_at', { ascending: false });
     const list = document.getElementById('mockAdminList');
@@ -121,15 +238,44 @@
       total_questions: Number(document.getElementById('mockTotal').value),
       status: document.getElementById('mockStatus').value
     });
-    if (error) {
-      status.textContent = 'Error: ' + error.message;
-      return;
-    }
+    if (error) { status.textContent = 'Error: ' + error.message; return; }
     document.getElementById('mockForm').reset();
     loadMocks();
   };
 
+  async function loadSubscriptions() {
+    const { data } = await supabase
+      .from('subscriptions')
+      .select('*, profiles(full_name, email)')
+      .order('activated_at', { ascending: false });
+    const list = document.getElementById('subList');
+    list.innerHTML = '';
+    (data || []).forEach(s => {
+      const row = document.createElement('div');
+      row.className = 'panel';
+      row.innerHTML = `
+        <strong>${s.profiles?.full_name || 'Student'}</strong>
+        <p class="muted">${s.profiles?.email || ''} · ${s.status}</p>
+      `;
+      const toggle = document.createElement('button');
+      toggle.className = 'btn btn-ghost';
+      toggle.textContent = s.status === 'active' ? 'Deactivate' : 'Activate';
+      toggle.onclick = async () => {
+        await supabase.from('subscriptions').update({
+          status: s.status === 'active' ? 'inactive' : 'active',
+          activated_at: new Date().toISOString(),
+          activated_by: user.email
+        }).eq('id', s.id);
+        loadSubscriptions();
+      };
+      row.append(toggle);
+      list.append(row);
+    });
+  }
+
+  loadBanks();
   loadMocks();
+  loadSubscriptions();
 </script>
 </body>
 </html>

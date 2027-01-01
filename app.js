@@ -23,3 +23,17 @@ if ('serviceWorker' in navigator) {
     navigator.serviceWorker.register('/sw.js').catch(() => {});
   });
 }
+
+// Logout
+const logoutBtn = document.getElementById('logoutBtn');
+if (logoutBtn) {
+  logoutBtn.addEventListener('click', async () => {
+    const { createClient } = await import('https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm');
+    const supabase = createClient(
+      'https://snkewbxzbnbnwxhjmdeo.supabase.co',
+      'sb_publishable_WKiGTPpviBouO3K6C70uVQ_hMjg2v9z'
+    );
+    await supabase.auth.signOut();
+    window.location.replace('login.html');
+  });
+}

@@ -5,7 +5,14 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="theme-color" content="#0b2b52">
   <title>Mock Exam | The Erudites Academy</title>
-  <link rel="icon" href="logo.png">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="Mock Exam | The Erudites Academy">
+  <meta property="og:description" content="Taking a mock exam.">
+  <meta property="og:image" content="https://the-erudites-academy.vercel.app/og-image.png">
+  <link rel="icon" href="/favicon.ico" sizes="any">
+  <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png">
+  <link rel="icon" type="image/png" sizes="16x16" href="/favicon-16x16.png">
+  <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png">
   <link rel="stylesheet" href="style.css">
   <script type="module" src="auth-check.js"></script>
   <style>
@@ -66,7 +73,6 @@
   const watermark = document.getElementById('watermark');
   watermark.textContent = user.email;
 
-  // Anti-cheat basics
   document.addEventListener('contextmenu', e => e.preventDefault());
   document.addEventListener('copy', e => e.preventDefault());
   document.addEventListener('cut', e => e.preventDefault());

@@ -109,7 +109,6 @@ a { color: var(--blue); }
   padding: 18px 16px 40px;
 }
 
-/* HERO */
 .hero {
   position: relative;
   overflow: hidden;
@@ -154,7 +153,6 @@ a { color: var(--blue); }
   margin: 0 auto 16px;
 }
 
-/* FLOATING BADGES */
 .hero-badges {
   display: flex;
   flex-wrap: wrap;
@@ -176,7 +174,6 @@ a { color: var(--blue); }
 
 .hero-badge strong { color: var(--gold); }
 
-/* SECTION HEADINGS */
 .section { margin-top: 34px; }
 
 .section h2 {
@@ -196,7 +193,6 @@ a { color: var(--blue); }
   margin-top: 6px;
 }
 
-/* PANELS + CARDS */
 .panel, .card {
   background: var(--card);
   border: 1px solid var(--line);
@@ -216,7 +212,6 @@ a { color: var(--blue); }
   color: var(--navy);
 }
 
-/* FEATURE ICON CARDS */
 .feature-card {
   background: var(--card);
   border: 1px solid var(--line);
@@ -243,7 +238,6 @@ a { color: var(--blue); }
 .icon-coral { background: var(--coral); }
 .icon-cyan { background: var(--cyan); }
 
-/* SUBJECT CARDS */
 .subject-card {
   border-radius: var(--radius);
   padding: 18px;
@@ -266,7 +260,6 @@ a { color: var(--blue); }
 .subject-chm { background: #eafaf1; color: #1c7c4a; }
 .subject-bio { background: #fff4e5; color: var(--amber); }
 
-/* STATS STRIP */
 .stats-grid {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(130px, 1fr));
@@ -295,7 +288,41 @@ a { color: var(--blue); }
   color: var(--muted);
 }
 
-/* TUTOR CARDS */
+/* FOUNDER */
+.founder-panel {
+  text-align: center;
+}
+
+.founder-photo {
+  width: 140px;
+  height: 140px;
+  border-radius: 50%;
+  object-fit: cover;
+  border: 4px solid var(--gold);
+  margin: 0 auto 14px;
+  display: block;
+  box-shadow: 0 10px 30px rgba(10, 42, 90, 0.25);
+}
+
+.founder-name {
+  margin: 0 0 4px;
+  color: var(--navy);
+  font-size: 1.2rem;
+}
+
+.founder-role {
+  margin: 0 0 8px;
+  color: var(--gold);
+  font-weight: 700;
+  font-size: 0.9rem;
+}
+
+.founder-bio {
+  margin: 0 0 12px;
+  color: var(--muted);
+}
+
+/* TUTORS */
 .tutor-card {
   background: var(--card);
   border: 1px solid var(--line);
@@ -304,14 +331,11 @@ a { color: var(--blue); }
   box-shadow: var(--shadow);
 }
 
-.tutor-photo {
-  height: 160px;
-  background: linear-gradient(140deg, #0a2a5e, #1d5fd6);
-  display: grid;
-  place-items: center;
-  color: #fff;
-  font-size: 2rem;
-  font-weight: 800;
+.tutor-img {
+  width: 100%;
+  height: 200px;
+  object-fit: cover;
+  display: block;
 }
 
 .tutor-body {
@@ -369,7 +393,6 @@ a { color: var(--blue); }
   margin: 0 auto 8px;
 }
 
-/* CTA BAND */
 .cta-band {
   background: linear-gradient(135deg, #0a2a5e, #1d5fd6);
   color: #fff;
@@ -389,7 +412,6 @@ a { color: var(--blue); }
   margin: 0 0 14px;
 }
 
-/* BUTTONS */
 .btn {
   display: inline-block;
   padding: 12px 20px;
@@ -416,14 +438,12 @@ a { color: var(--blue); }
   border: 1.5px solid var(--blue);
 }
 
-/* GRID */
 .grid {
   display: grid;
   gap: 14px;
   grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
 }
 
-/* FOOTER */
 .site-footer {
   margin-top: 40px;
   padding: 26px 16px;
@@ -435,7 +455,6 @@ a { color: var(--blue); }
 
 .site-footer a { color: var(--gold); }
 
-/* THEME TOGGLE */
 .theme-btn {
   background: transparent;
   border: 1px solid #cfe0f5;
@@ -446,7 +465,6 @@ a { color: var(--blue); }
   font-size: 0.85rem;
 }
 
-/* AUTH */
 .auth-wrap { max-width: 420px; margin: 8vh auto; padding: 0 16px; }
 
 .auth-card {
@@ -479,7 +497,6 @@ a { color: var(--blue); }
 .auth-status.error { color: var(--danger); }
 .auth-status.ok { color: var(--ok); }
 
-/* SUBJECT SELECTION */
 .subject-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin: 10px 0 16px; }
 
 .subject-option {
@@ -498,23 +515,3 @@ a { color: var(--blue); }
 .subject-option.locked { opacity: 0.75; cursor: not-allowed; }
 
 .muted { color: var(--muted); font-size: 0.9rem; }
-
-/* HEX DECORATION */
-.hex-row {
-  display: flex;
-  justify-content: center;
-  gap: 10px;
-  margin: 16px 0;
-}
-
-.hex {
-  width: 34px;
-  height: 38px;
-  clip-path: polygon(50% 0%, 100% 25%, 100% 75%, 50% 100%, 0% 75%, 0% 25%);
-}
-
-.hex-gold { background: var(--gold); }
-.hex-amber { background: var(--amber); }
-.hex-coral { background: var(--coral); }
-.hex-cyan { background: var(--cyan); }
-.hex-blue { background: var(--blue); }

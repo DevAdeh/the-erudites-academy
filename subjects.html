@@ -1,0 +1,168 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#0b2b52">
+  <title>Subject Combination | The Erudites Academy</title>
+  <meta name="description" content="Choose your UTME subject combination — English + any three science subjects.">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="Subject Combination | The Erudites Academy">
+  <meta property="og:description" content="Choose your UTME subject combination — English + any three science subjects.">
+  <meta property="og:image" content="https://the-erudites-academy.vercel.app/og-image.png">
+  <link rel="icon" href="logo.png">
+  <link rel="stylesheet" href="style.css">
+  <script type="module" src="auth-check.js"></script>
+</head>
+<body>
+<div class="site-top">
+  <header class="site-header">
+    <a class="brand" href="index.html">
+      <img src="logo.png" alt="The Erudites Academy logo">
+      <span>The Erudites Academy</span>
+    </a>
+    <button id="logoutBtn" class="btn btn-ghost">Log out</button>
+  </header>
+  <nav class="site-nav" aria-label="Main">
+    <a href="index.html">Home</a>
+    <a href="dashboard.html">Dashboard</a>
+    <a href="subjects.html" aria-current="page">Subjects</a>
+    <a href="mocks.html">Mock Exams</a>
+    <a href="past-questions.html">Past Questions</a>
+    <a href="tutorials.html">Tutorials</a>
+  </nav>
+</div>
+
+<main class="container">
+  <h1>Subject Combination</h1>
+  <p class="lead">English Language is compulsory. Choose any <strong>three</strong> science subjects from Maths, Physics, Chemistry and Biology.</p>
+
+  <div class="panel">
+    <form id="subjectForm">
+      <label class="subject-option locked">
+        <input type="checkbox" checked disabled>
+        English Language <span class="muted">(compulsory)</span>
+      </label>
+
+      <div class="subject-grid">
+        <label class="subject-option">
+          <input type="checkbox" id="mathematics" value="mathematics"> Mathematics
+        </label>
+        <label class="subject-option">
+          <input type="checkbox" id="physics" value="physics"> Physics
+        </label>
+        <label class="subject-option">
+          <input type="checkbox" id="chemistry" value="chemistry"> Chemistry
+        </label>
+        <label class="subject-option">
+          <input type="checkbox" id="biology" value="biology"> Biology
+        </label>
+      </div>
+
+      <button class="btn" type="submit">Save combination</button>
+      <p id="status" class="auth-status"></p>
+    </form>
+  </div>
+
+  <div class="panel" id="savedBox" hidden>
+    <h3>Your saved combination</h3>
+    <p id="savedText"></p>
+  </div>
+</main>
+
+<footer class="site-footer">
+  <p>Coded by <a href="https://github.com/DevAdeh" target="_blank" rel="noopener">DevAdeh</a></p>
+  <p>The Erudites Academy</p>
+</footer>
+
+<script src="app.js"></script>
+<script type="module">
+  import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm';
+  const supabase = createClient(
+    'https://snkewbxzbnbnwxhjmdeo.supabase.co',
+    'sb_publishable_WKiGTPpviBouO3K6C70uVQ_hMjg2v9z'
+  );
+
+  const { data: { user } } = await supabase.auth.getUser();
+  if (!user) window.location.replace('login.html');
+
+  const boxes = {
+    mathematics: document.getElementById('mathematics'),
+    physics: document.getElementById('physics'),
+    chemistry: document.getElementById('chemistry'),
+    biology: document.getElementById('biology')
+  };
+
+  const subjectsOrder = ['English', 'Mathematics', 'Physics', 'Chemistry', 'Biology'];
+
+  function selectedSubjects() {
+    const list = ['English'];
+    Object.keys(boxes).forEach(k => {
+      if (boxes[k].checked) list.push(k[0].toUpperCase() + k.slice(1));
+    });
+    return list;
+  }
+
+  async function loadSaved() {
+    const { data } = await supabase
+      .from('subject_combinations')
+      .select('*')
+      .eq('user_id', user.id)
+      .single();
+
+    if (data) {
+      boxes.mathematics.checked = Boolean(data.mathematics);
+      boxes.physics.checked = Boolean(data.physics);
+      boxes.chemistry.checked = Boolean(data.chemistry);
+      boxes.biology.checked = Boolean(data.biology);
+
+      document.getElementById('savedBox').hidden = false;
+      document.getElementById('savedText').textContent = selectedSubjects().join(', ');
+    }
+  }
+
+  loadSaved();
+
+  document.getElementById('subjectForm').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const status = document.getElementById('status');
+    status.className = 'auth-status';
+    status.textContent = 'Saving...';
+
+    const chosen = Object.keys(boxes).filter(k => boxes[k].checked);
+
+    if (chosen.length !== 3) {
+      status.className = 'auth-status error';
+      status.textContent = 'Please select exactly three science subjects.';
+      return;
+    }
+
+    const payload = {
+      user_id: user.id,
+      english: true,
+      mathematics: boxes.mathematics.checked,
+      physics: boxes.physics.checked,
+      chemistry: boxes.chemistry.checked,
+      biology: boxes.biology.checked,
+      updated_at: new Date().toISOString()
+    };
+
+    const { error } = await supabase
+      .from('subject_combinations')
+      .upsert(payload, { onConflict: 'user_id' });
+
+    if (error) {
+      status.className = 'auth-status error';
+      status.textContent = 'Error: ' + error.message;
+      return;
+    }
+
+    status.className = 'auth-status ok';
+    status.textContent = '✅ Combination saved: ' + selectedSubjects().join(', ');
+
+    document.getElementById('savedBox').hidden = false;
+    document.getElementById('savedText').textContent = selectedSubjects().join(', ');
+  });
+</script>
+</body>
+</html>

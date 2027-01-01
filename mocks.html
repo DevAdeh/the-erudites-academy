@@ -1,0 +1,117 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#0b2b52">
+  <title>Mock Exams | The Erudites Academy</title>
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="Mock Exams | The Erudites Academy">
+  <meta property="og:description" content="Scheduled mock exams and results.">
+  <meta property="og:image" content="https://the-erudites-academy.vercel.app/og-image.png">
+  <link rel="icon" href="logo.png">
+  <link rel="stylesheet" href="style.css">
+  <script type="module" src="auth-check.js"></script>
+</head>
+<body>
+<div class="site-top">
+  <header class="site-header">
+    <a class="brand" href="index.html">
+      <img src="logo.png" alt="The Erudites Academy logo">
+      <span>The Erudites Academy</span>
+    </a>
+    <button id="logoutBtn" class="btn btn-ghost">Log out</button>
+  </header>
+  <nav class="site-nav" aria-label="Main">
+    <a href="index.html">Home</a>
+    <a href="dashboard.html">Dashboard</a>
+    <a href="subjects.html">Subjects</a>
+    <a href="mocks.html" aria-current="page">Mock Exams</a>
+    <a href="past-questions.html">Past Questions</a>
+    <a href="tutorials.html">Tutorials</a>
+  </nav>
+</div>
+
+<main class="container">
+  <h1>Mock Exams</h1>
+  <p class="lead">Scheduled mock exams for science students. Results are released automatically after submission.</p>
+  <div id="mockList"></div>
+</main>
+
+<footer class="site-footer">
+  <p>Coded by <a href="https://github.com/DevAdeh" target="_blank" rel="noopener">DevAdeh</a></p>
+  <p>The Erudites Academy</p>
+</footer>
+
+<script src="app.js"></script>
+<script type="module">
+  import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm';
+  const supabase = createClient(
+    'https://snkewbxzbnbnwxhjmdeo.supabase.co',
+    'sb_publishable_WKiGTPpviBouO3K6C70uVQ_hMjg2v9z'
+  );
+
+  const { data: { user } } = await supabase.auth.getUser();
+  if (!user) window.location.replace('login.html');
+
+  const list = document.getElementById('mockList');
+
+  const { data: mocks, error } = await supabase
+    .from('mocks')
+    .select('*')
+    .eq('status', 'published')
+    .order('created_at', { ascending: false });
+
+  if (error) {
+    list.innerHTML = `<div class="panel">Error loading mocks: ${error.message}</div>`;
+  } else if (!mocks || !mocks.length) {
+    list.innerHTML = `<div class="panel"><p class="muted">No mocks available yet. Check back soon.</p></div>`;
+  } else {
+    for (const mock of mocks) {
+      const { data: attempt } = await supabase
+        .from('mock_attempts')
+        .select('*')
+        .eq('mock_id', mock.id)
+        .eq('user_id', user.id)
+        .single();
+
+      const { data: sched } = await supabase
+        .from('mock_schedules')
+        .select('*')
+        .eq('mock_id', mock.id)
+        .order('starts_at', { ascending: true })
+        .limit(1)
+        .single();
+
+      const card = document.createElement('div');
+      card.className = 'panel';
+      card.innerHTML = `
+        <h3>${mock.title}</h3>
+        <p class="muted">${mock.total_questions} questions · ${mock.duration_minutes} minutes</p>
+        ${sched ? `<p class="muted">Opens: ${new Date(sched.starts_at).toLocaleString()} · Closes: ${new Date(sched.ends_at).toLocaleString()}</p>` : ''}
+      `;
+
+      if (attempt && attempt.status !== 'in_progress') {
+        const p = document.createElement('p');
+        p.innerHTML = `<strong>Score:</strong> ${attempt.score}/${attempt.total} (${attempt.percentage}%)`;
+        card.append(p);
+      } else if (attempt && attempt.status === 'in_progress') {
+        const a = document.createElement('a');
+        a.className = 'btn btn-gold';
+        a.href = `mock-take.html?mock=${mock.id}`;
+        a.textContent = 'Continue mock';
+        card.append(a);
+      } else {
+        const a = document.createElement('a');
+        a.className = 'btn';
+        a.href = `mock-take.html?mock=${mock.id}`;
+        a.textContent = 'Start mock';
+        card.append(a);
+      }
+
+      list.append(card);
+    }
+  }
+</script>
+</body>
+</html>
